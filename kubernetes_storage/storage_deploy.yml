@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app-storage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-app-storage
+  template: #contain container level info
+    metadata:
+      labels:
+        app: my-app-storage
+    spec:
+      containers:
+        - name: my-app-storage
+          image: nginx
+          ports:
+            - containerPort: 8080
+          env: # for  configmap and secret
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: my-storage-app-config
+                  key: DB_PORT
+
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: my-storage-secret
+                  key: API_KEY
+      volumes:
+        - name: my-app-storage
+          persistentVolumeClaim:
+            claimName: my-storage-pvc-app

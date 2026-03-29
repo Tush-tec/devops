@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevOps Day 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body>
+    <div class="container mx-auto">
+      <div class="py-12 mb-10 px-6">
+        <h1 class="text-5xl font-bold text-[#478cd0] mb-10">
+          Welcome To DevOps Learning Day 1
+        </h1>
+
+        <!-- Form Section -->
+        <div class="form mx-auto container mt-10 rounded-lg shadow-md group hover:shadow-xl py-4 px-3 w-90">
+          <form id="userForm" class="mx-auto space-y-4">
+            <div class="name">
+              <label for="name" class="block font-medium">Name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Your Name"
+                class="border-2 border-gray-400 rounded-lg p-2 w-80 h-10"
+              />
+            </div>
+
+            <div class="email">
+              <label for="email" class="block font-medium">Email</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Your Email"
+                class="border-2 border-gray-400 rounded-lg p-2 w-80 h-10"
+              />
+            </div>
+
+            <div class="password">
+              <label for="password" class="block font-medium">Password</label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Your Password"
+                class="border-2 border-gray-400 rounded-lg p-2 w-80 h-10"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="submit py-2 px-4 border rounded-lg mt-5 bg-gray-900 text-white hover:bg-gray-700"
+            >
+              Submit Your Info
+            </button>
+          </form>
+        </div>
+
+        <!-- User Data Table -->
+        <div class="container mx-auto px-4 py-6">
+          <div class="overflow-x-auto">
+            <table class="min-w-full bg-white border border-gray-300 rounded-lg shadow-md">
+              <thead class="bg-gray-100 text-gray-700 uppercase text-sm leading-normal">
+                <tr>
+                  <th class="py-3 px-6 text-left border-b">Name</th>
+                  <th class="py-3 px-6 text-left border-b">Email</th>
+                  <th class="py-3 px-6 text-left border-b">Password</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody">
+                <!-- User rows will be inserted here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.getElementById("userForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        try {
+          await fetch("/adduser", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: new URLSearchParams({
+              name,
+              email,
+              password,
+            }),
+          });
+
+          // Clear form after successful submission
+          document.getElementById("userForm").reset();
+
+          // Refresh table data
+          fetchUsers();
+        } catch (err) {
+          console.error("Error submitting user:", err);
+        }
+      });
+
+      async function fetchUsers() {
+        try {
+          const res = await fetch("/get-user");
+          const users = await res.json();
+
+          const tbody = document.getElementById("userTableBody");
+          tbody.innerHTML = "";
+
+          users.forEach((element) => {
+            const row = document.createElement("tr");
+            row.className = "border-b hover:bg-gray-50";
+
+            row.innerHTML = `
+              <td class="py-3 px-6">${element.name}</td>
+              <td class="py-3 px-6">${element.email}</td>
+              <td class="py-3 px-6">${element.password}</td>
+            `;
+
+            tbody.appendChild(row);
+          });
+        } catch (err) {
+          console.error("Failed to fetch users:", err);
+        }
+      }
+
+      window.onload = fetchUsers;
+    </script>
+  </body>
+</html>

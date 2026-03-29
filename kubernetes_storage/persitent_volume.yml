@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: my-storage-pv-app
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: /var/lib/my-app-data # hostPath is for local/dev clusters only. On AWS you'd use awsElasticBlockStore, on GCP gcePersistentDisk

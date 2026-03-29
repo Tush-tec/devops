@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-config-secret-app
+spec: # For handle Pods
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-config-secret-app
+  template: # container info
+    metadata:
+      labels:
+        app: my-config-secret-app
+    spec:
+      containers:
+        - name: my-config-secret-app
+          image: nginx
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: my-app-config
+                  key: DB_PORT
+
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: my-app-config
+                  key: DB_HOST
+
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: my-app-config
+                  key: APP_ENV
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: my-app-config
+                  key: DB_PASSWORD
+# -------- service
+
+apiVersion : v1
+kind : Service
+metadata :
+  name : my-config-secret-app-service
+spec :
+  selector : 
+    app : my-config-secret-app
+  ports : 
+    - protocol : TCP
+      port : 80
+      targetPort : 8080
+      nodePort : 30090
+  type : NodePort
